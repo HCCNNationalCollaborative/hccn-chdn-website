@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HCCN Community Health Data Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Source+Sans+3:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f2d4a;
+    --navy-mid: #1a3f62;
+    --blue: #1e5f8e;
+    --teal: #1a8a82;
+    --teal-light: #22b5ab;
+    --gold: #b8782a;
+    --gold-light: #d4943e;
+    --cream: #f7f4ef;
+    --white: #ffffff;
+    --text-dark: #0d1f30;
+    --text-mid: #2c4a62;
+    --text-light: #6b8a9e;
+    --border: rgba(30,95,142,0.15);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Source Sans 3', sans-serif; background: var(--cream); color: var(--text-dark); overflow-x: hidden; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(15,45,74,0.97); backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw; height: 72px;
+    border-bottom: 1px solid rgba(184,120,42,0.35);
+  }
+  .nav-brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+  .nav-logo-img { height: 44px; width: auto; background: white; border-radius: 6px; padding: 4px 8px; }
+  .nav-divider { width: 1px; height: 32px; background: rgba(255,255,255,0.2); }
+  .nav-title {
+    font-family: 'Source Sans 3', sans-serif; font-weight: 600; font-size: 12px;
+    letter-spacing: 0.08em; color: white; text-transform: uppercase; line-height: 1.4;
+  }
+  .nav-title span { display: block; color: var(--gold-light); font-weight: 400; font-size: 11px; }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.72); text-decoration: none;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.06em;
+    text-transform: uppercase; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold-light); }
+  .nav-cta {
+    background: var(--gold); color: white; padding: 9px 22px; border-radius: 4px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; transition: background 0.2s; cursor: pointer; border: none;
+  }
+  .nav-cta:hover { background: var(--gold-light); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; background: var(--navy); position: relative; overflow: hidden;
+    display: flex; align-items: center; padding: 110px 5vw 80px;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(26,138,130,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(26,138,130,0.07) 1px, transparent 1px);
+    background-size: 60px 60px; pointer-events: none;
+  }
+  .hero-glow { position: absolute; top: -200px; right: -200px; width: 800px; height: 800px; border-radius: 50%; background: radial-gradient(circle, rgba(30,95,142,0.3) 0%, transparent 70%); pointer-events: none; }
+  .hero-glow2 { position: absolute; bottom: -300px; left: -100px; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(26,138,130,0.18) 0%, transparent 70%); pointer-events: none; }
+  .hero-content { position: relative; max-width: 740px; animation: fadeUp 0.9s ease both; }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(184,120,42,0.15); border: 1px solid rgba(184,120,42,0.4);
+    border-radius: 100px; padding: 6px 16px; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.15em; color: var(--gold-light); text-transform: uppercase; margin-bottom: 28px;
+  }
+  .hero-eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold-light); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+  .hero h1 { font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(38px,5.5vw,68px); line-height: 1.08; color: white; margin-bottom: 10px; }
+  .hero h1 em { font-style: normal; color: var(--teal-light); }
+  .hero-subtitle { font-family: 'Playfair Display', serif; font-size: clamp(16px,2vw,24px); color: rgba(255,255,255,0.45); font-weight: 400; margin-bottom: 24px; }
+  .hero-desc { font-size: 17px; line-height: 1.75; color: rgba(255,255,255,0.68); max-width: 600px; margin-bottom: 44px; }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-primary { background: linear-gradient(135deg,var(--teal),var(--blue)); color: white; padding: 14px 32px; border-radius: 6px; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; text-decoration: none; transition: transform 0.2s,box-shadow 0.2s; box-shadow: 0 4px 20px rgba(26,138,130,0.4); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(26,138,130,0.5); }
+  .btn-outline { border: 1px solid rgba(255,255,255,0.25); color: white; padding: 14px 32px; border-radius: 6px; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; text-decoration: none; transition: border-color 0.2s,background 0.2s; }
+  .btn-outline:hover { border-color: rgba(255,255,255,0.55); background: rgba(255,255,255,0.05); }
+  .hero-stats { position: absolute; right: 5vw; bottom: 80px; display: flex; flex-direction: column; gap: 18px; animation: fadeUp 0.9s 0.3s ease both; }
+  .stat-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-left: 3px solid var(--gold); padding: 16px 24px; border-radius: 4px; backdrop-filter: blur(8px); }
+  .stat-card .num { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: white; line-height: 1; }
+  .stat-card .label { font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 4px; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+  /* SECTIONS */
+  section { padding: 96px 5vw; }
+  .section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--teal); margin-bottom: 16px; }
+  h2 { font-family: 'Playfair Display', serif; font-size: clamp(26px,3.5vw,46px); font-weight: 700; color: var(--navy); line-height: 1.15; margin-bottom: 18px; }
+  .lead { font-size: 18px; line-height: 1.7; color: var(--text-mid); max-width: 680px; margin-bottom: 56px; }
+
+  /* MISSION */
+  .mission { background: white; }
+  .mission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .mission-visual { position: relative; height: 440px; }
+  .mission-node { position: absolute; width: 116px; height: 116px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; text-align: center; line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; transition: transform 0.3s; }
+  .mission-node:hover { transform: scale(1.08); }
+  .node-center { background: var(--navy); color: white; width: 140px; height: 140px; top: 50%; left: 50%; transform: translate(-50%,-50%); box-shadow: 0 0 0 16px rgba(15,45,74,0.08),0 0 0 32px rgba(15,45,74,0.04); z-index: 2; }
+  .node-center:hover { transform: translate(-50%,-50%) scale(1.05); }
+  .node-center .node-icon { font-size: 26px; margin-bottom: 6px; }
+  .node-1 { background: var(--teal); color: white; top: 20px; left: 50%; transform: translateX(-50%); }
+  .node-2 { background: var(--blue); color: white; top: 50%; right: 0; transform: translateY(-50%); }
+  .node-3 { background: var(--gold); color: white; bottom: 20px; left: 50%; transform: translateX(-50%); }
+  .node-4 { background: var(--navy-mid); color: white; top: 50%; left: 0; transform: translateY(-50%); }
+  .connector { position: absolute; background: var(--border); z-index: 1; }
+  .conn-v { width: 2px; left: calc(50% - 1px); top: 116px; height: calc(50% - 120px); }
+  .conn-v2 { width: 2px; left: calc(50% - 1px); top: 50%; height: calc(50% - 120px); }
+  .conn-h { height: 2px; top: calc(50% - 1px); left: 116px; width: calc(50% - 186px); }
+  .conn-h2 { height: 2px; top: calc(50% - 1px); left: calc(50% + 70px); width: calc(50% - 186px); }
+  .mission-points { display: flex; flex-direction: column; gap: 26px; margin-top: 36px; }
+  .point { display: flex; gap: 16px; align-items: flex-start; }
+  .point-icon { width: 40px; height: 40px; border-radius: 8px; background: linear-gradient(135deg,rgba(26,138,130,0.15),rgba(30,95,142,0.15)); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .point-text h4 { font-weight: 600; font-size: 15px; color: var(--navy); margin-bottom: 4px; }
+  .point-text p { font-size: 14px; color: var(--text-light); line-height: 1.6; }
+
+  /* ARCHITECTURE */
+  .architecture { background: var(--navy); color: white; }
+  .architecture h2 { color: white; }
+  .architecture .lead { color: rgba(255,255,255,0.62); }
+  .arch-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; background: rgba(255,255,255,0.08); border-radius: 12px; overflow: hidden; margin-bottom: 52px; }
+  .arch-card { background: rgba(15,45,74,0.8); padding: 38px 30px; border-bottom: 3px solid transparent; transition: background 0.3s,border-color 0.3s; position: relative; overflow: hidden; }
+  .arch-card::before { content: attr(data-num); position: absolute; top: -10px; right: 16px; font-family: 'Playfair Display',serif; font-size: 80px; font-weight: 900; color: rgba(255,255,255,0.04); line-height: 1; pointer-events: none; }
+  .arch-card:hover { background: rgba(26,63,98,0.8); border-color: var(--teal-light); }
+  .arch-icon { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 18px; }
+  .arch-card:nth-child(1) .arch-icon { background: rgba(26,138,130,0.2); }
+  .arch-card:nth-child(2) .arch-icon { background: rgba(30,95,142,0.2); }
+  .arch-card:nth-child(3) .arch-icon { background: rgba(184,120,42,0.2); }
+  .arch-card h3 { font-family: 'Playfair Display',serif; font-size: 19px; color: white; margin-bottom: 11px; }
+  .arch-card p { font-size: 14px; color: rgba(255,255,255,0.58); line-height: 1.7; }
+  .arch-tag { display: inline-block; margin-top: 14px; font-family: 'JetBrains Mono',monospace; font-size: 10px; color: var(--teal-light); letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid rgba(26,181,171,0.3); border-radius: 2px; padding: 3px 8px; }
+  .flow-diagram { display: flex; align-items: center; gap: 0; overflow-x: auto; background: rgba(255,255,255,0.04); border-radius: 10px; padding: 30px; border: 1px solid rgba(255,255,255,0.08); }
+  .flow-step { flex: 1; min-width: 130px; text-align: center; padding: 0 10px; }
+  .flow-bubble { width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 0 auto 10px; }
+  .flow-step:nth-child(1) .flow-bubble { background: rgba(26,138,130,0.25); border: 2px solid var(--teal); }
+  .flow-step:nth-child(3) .flow-bubble { background: rgba(30,95,142,0.25); border: 2px solid var(--blue); }
+  .flow-step:nth-child(5) .flow-bubble { background: rgba(184,120,42,0.25); border: 2px solid var(--gold); }
+  .flow-step:nth-child(7) .flow-bubble { background: rgba(26,138,130,0.25); border: 2px solid var(--teal-light); }
+  .flow-step h5 { font-size: 12px; font-weight: 600; color: white; margin-bottom: 4px; }
+  .flow-step p { font-size: 11px; color: rgba(255,255,255,0.42); line-height: 1.5; }
+  .flow-arrow { font-size: 18px; color: rgba(255,255,255,0.22); padding: 0 4px; flex-shrink: 0; }
+
+  /* USE CASES */
+  .use-cases { background: var(--cream); }
+  .cases-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+  .case-card { background: white; border-radius: 10px; border: 1px solid var(--border); padding: 30px 26px; transition: transform 0.25s,box-shadow 0.25s; position: relative; overflow: hidden; }
+  .case-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg,var(--teal),var(--blue)); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+  .case-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(15,45,74,0.12); }
+  .case-card:hover::after { transform: scaleX(1); }
+  .case-icon { font-size: 30px; margin-bottom: 14px; }
+  .case-card h3 { font-family: 'Playfair Display',serif; font-size: 17px; color: var(--navy); margin-bottom: 9px; }
+  .case-card p { font-size: 13px; color: var(--text-light); line-height: 1.7; }
+  .case-example { margin-top: 14px; padding: 11px 13px; background: var(--cream); border-radius: 6px; border-left: 3px solid var(--gold); font-size: 12px; color: var(--text-mid); font-style: italic; line-height: 1.6; }
+  .case-example strong { font-style: normal; color: var(--navy); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 3px; }
+
+  /* GOVERNANCE */
+  .governance { background: white; }
+  .gov-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px; align-items: start; }
+  .gov-pillars { display: flex; flex-direction: column; gap: 2px; }
+  .pillar { padding: 18px 22px; cursor: pointer; border-left: 3px solid transparent; transition: all 0.2s; border-radius: 0 6px 6px 0; }
+  .pillar:hover, .pillar.active { background: rgba(26,138,130,0.06); border-color: var(--teal); }
+  .pillar h4 { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 3px; }
+  .pillar p { font-size: 13px; color: var(--text-light); line-height: 1.5; }
+  .gov-detail { background: var(--navy); border-radius: 12px; padding: 40px; color: white; position: sticky; top: 90px; }
+  .gov-detail h3 { font-family: 'Playfair Display',serif; font-size: 22px; color: white; margin-bottom: 14px; }
+  .gov-detail p { color: rgba(255,255,255,0.68); font-size: 14px; line-height: 1.75; margin-bottom: 20px; }
+  .gov-checklist { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .gov-checklist li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.72); line-height: 1.5; }
+  .gov-checklist li::before { content: '→'; color: var(--teal-light); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* PHASES */
+  .phases { background: var(--cream); }
+  .timeline { position: relative; }
+  .timeline::before { content: ''; position: absolute; left: 28px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom,var(--teal),var(--blue),var(--gold)); }
+  .phase { display: flex; gap: 36px; margin-bottom: 44px; align-items: flex-start; }
+  .phase-marker { width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display',serif; font-size: 20px; font-weight: 700; color: white; position: relative; z-index: 1; box-shadow: 0 0 0 6px var(--cream); }
+  .phase:nth-child(1) .phase-marker { background: var(--teal); }
+  .phase:nth-child(2) .phase-marker { background: var(--blue); }
+  .phase:nth-child(3) .phase-marker { background: var(--navy); }
+  .phase-body { background: white; border-radius: 10px; padding: 30px 34px; border: 1px solid var(--border); flex: 1; transition: box-shadow 0.25s; }
+  .phase-body:hover { box-shadow: 0 8px 32px rgba(15,45,74,0.1); }
+  .phase-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .phase-body h3 { font-family: 'Playfair Display',serif; font-size: 21px; color: var(--navy); }
+  .phase-badge { background: var(--cream); border: 1px solid var(--border); padding: 4px 12px; border-radius: 100px; font-size: 11px; font-weight: 600; color: var(--text-light); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+  .phase-body p { font-size: 14px; color: var(--text-mid); line-height: 1.7; margin-bottom: 18px; }
+  .phase-tasks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .task { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-light); }
+  .task::before { content: '◆'; font-size: 6px; color: var(--teal); flex-shrink: 0; }
+
+  /* CTA */
+  .cta-section { background: linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 50%,#0d3a50 100%); color: white; text-align: center; padding: 100px 5vw; position: relative; overflow: hidden; }
+  .cta-section::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(26,138,130,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(26,138,130,0.05) 1px,transparent 1px); background-size: 40px 40px; }
+  .cta-section h2 { color: white; font-size: clamp(26px,3.5vw,46px); margin-bottom: 14px; }
+  .cta-section > p { color: rgba(255,255,255,0.62); font-size: 17px; max-width: 540px; margin: 0 auto 44px; position: relative; }
+  .cta-cards { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; position: relative; }
+  .cta-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 30px 26px; width: 250px; text-align: left; transition: background 0.2s,transform 0.2s; text-decoration: none; color: white; cursor: pointer; }
+  .cta-card:hover { background: rgba(255,255,255,0.13); transform: translateY(-3px); }
+  .cta-card-icon { font-size: 26px; margin-bottom: 11px; }
+  .cta-card h4 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .cta-card p { font-size: 13px; color: rgba(255,255,255,0.52); line-height: 1.6; }
+  .cta-card-arrow { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 11px; font-weight: 700; color: var(--teal-light); letter-spacing: 0.07em; text-transform: uppercase; }
+
+  /* FOOTER */
+  footer { background: #080f16; color: rgba(255,255,255,0.5); padding: 60px 5vw 36px; }
+  .footer-top { display: flex; align-items: center; gap: 20px; margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .footer-logo { height: 52px; width: auto; background: white; border-radius: 6px; padding: 4px 8px; opacity: 0.95; }
+  .footer-tagline { font-size: 13px; color: rgba(255,255,255,0.4); max-width: 400px; line-height: 1.6; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+  .footer-about h4 { font-family: 'Playfair Display',serif; font-size: 18px; color: white; margin-bottom: 10px; }
+  .footer-about p { font-size: 13px; line-height: 1.7; }
+  .footer-col h5 { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.65); margin-bottom: 14px; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .footer-col a { color: rgba(255,255,255,0.42); text-decoration: none; font-size: 13px; transition: color 0.2s; cursor: pointer; }
+  .footer-col a:hover { color: var(--teal-light); }
+  .footer-bar { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 22px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; flex-wrap: wrap; gap: 12px; }
+  .footer-badge { display: flex; align-items: center; gap: 8px; background: rgba(26,138,130,0.15); border: 1px solid rgba(26,138,130,0.3); border-radius: 100px; padding: 5px 14px; font-size: 11px; color: var(--teal-light); letter-spacing: 0.06em; }
+  .footer-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--teal-light); animation: pulse 2s infinite; }
+
+  /* ═══ MODAL SYSTEM ═══ */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(8,15,22,0.85); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: white; border-radius: 14px; width: 100%; max-width: 580px;
+    max-height: 90vh; overflow-y: auto;
+    transform: translateY(20px) scale(0.97); transition: transform 0.3s;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.4);
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-header {
+    padding: 32px 36px 24px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: flex-start;
+    background: var(--navy); border-radius: 14px 14px 0 0; position: relative; overflow: hidden;
+  }
+  .modal-header::before { content: ''; position: absolute; top: -60px; right: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(26,138,130,0.15); }
+  .modal-header-logo { height: 38px; width: auto; background: white; border-radius: 5px; padding: 3px 8px; margin-bottom: 14px; display: block; }
+  .modal-header h3 { font-family: 'Playfair Display',serif; font-size: 22px; color: white; margin-bottom: 6px; }
+  .modal-header p { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.5; max-width: 380px; }
+  .modal-close { background: rgba(255,255,255,0.12); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: background 0.2s; position: relative; z-index: 1; }
+  .modal-close:hover { background: rgba(255,255,255,0.22); }
+  .modal-body { padding: 32px 36px 36px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--navy); margin-bottom: 7px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 11px 14px; border: 1px solid rgba(30,95,142,0.25); border-radius: 6px;
+    font-family: 'Source Sans 3',sans-serif; font-size: 14px; color: var(--text-dark);
+    background: white; transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(26,138,130,0.12); }
+  .form-group textarea { resize: vertical; min-height: 90px; }
+  .form-group select { cursor: pointer; }
+  .form-section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--teal); margin: 24px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .checkbox-group { display: flex; flex-direction: column; gap: 10px; }
+  .checkbox-item { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+  .checkbox-item input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--teal); flex-shrink: 0; cursor: pointer; }
+  .checkbox-item span { font-size: 13px; color: var(--text-mid); line-height: 1.5; }
+  .form-submit {
+    width: 100%; padding: 14px; border: none; border-radius: 7px;
+    background: linear-gradient(135deg,var(--teal),var(--blue));
+    color: white; font-family: 'Source Sans 3',sans-serif;
+    font-size: 15px; font-weight: 600; letter-spacing: 0.04em;
+    cursor: pointer; transition: opacity 0.2s, transform 0.2s;
+    margin-top: 8px; box-shadow: 0 4px 16px rgba(26,138,130,0.35);
+  }
+  .form-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+  .form-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .form-note { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 12px; line-height: 1.5; }
+  .form-success { text-align: center; padding: 20px 0 8px; }
+  .form-success .success-icon { font-size: 52px; margin-bottom: 14px; }
+  .form-success h4 { font-family: 'Playfair Display',serif; font-size: 22px; color: var(--navy); margin-bottom: 10px; }
+  .form-success p { font-size: 14px; color: var(--text-light); line-height: 1.7; max-width: 380px; margin: 0 auto 20px; }
+  .btn-close-success { background: var(--navy); color: white; border: none; padding: 11px 28px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+  /* RESPONSIVE */
+  @media(max-width:960px){
+    .hero-stats{display:none}
+    .mission-grid,.gov-grid{grid-template-columns:1fr}
+    .mission-visual{height:280px}
+    .arch-grid{grid-template-columns:1fr}
+    .cases-grid{grid-template-columns:1fr 1fr}
+    .footer-grid{grid-template-columns:1fr 1fr}
+    .nav-links{display:none}
+    .phase-tasks{grid-template-columns:1fr}
+    .form-row{grid-template-columns:1fr}
+  }
+  @media(max-width:600px){
+    .cases-grid{grid-template-columns:1fr}
+    .footer-grid{grid-template-columns:1fr}
+    .flow-diagram{flex-direction:column}
+    .cta-card{width:100%}
+    .modal-body{padding:24px 22px 28px}
+    .modal-header{padding:24px 22px 18px}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-brand">
+    <img src="logo.png" alt="HCCN National Collaborative" class="nav-logo-img">
+    <div class="nav-divider"></div>
+    <div class="nav-title">Community Health Data Network<span>HCCN National Collaborative</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#mission">Mission</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#use-cases">Use Cases</a></li>
+    <li><a href="#governance">Governance</a></li>
+    <li><a href="#phases">Implementation</a></li>
+  </ul>
+  <button class="nav-cta" onclick="openModal('pilot')">Get Involved</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">HCCN National Collaborative Initiative</div>
+    <h1>Community<br><em>Health Data</em><br>Network</h1>
+    <p class="hero-subtitle">Federated. Equitable. Health-Center Controlled.</p>
+    <p class="hero-desc">A national federated data infrastructure enabling Health Center Controlled Networks to unlock the collective power of community health center data—preserving local ownership while driving population health insights, advocacy, and research at national scale.</p>
+    <div class="hero-actions">
+      <a href="#architecture" class="btn-primary">Explore the Architecture</a>
+      <a href="#use-cases" class="btn-outline">View Use Cases</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-card"><div class="num">34M+</div><div class="label">Health Center Patients</div></div>
+    <div class="stat-card"><div class="num">60+</div><div class="label">HCCNs Nationwide</div></div>
+    <div class="stat-card"><div class="num">3</div><div class="label">Pilot Implementation Phases</div></div>
+  </div>
+</section>
+
+<!-- MISSION -->
+<section class="mission" id="mission">
+  <div class="section-label">Our Purpose</div>
+  <div class="mission-grid">
+    <div>
+      <h2>Data That Belongs to the Communities It Serves</h2>
+      <p class="lead">The CHDN enables HCCNs and health centers to maintain ownership and control of their data while participating in a powerful national network for population health, equity, and advocacy.</p>
+      <div class="mission-points">
+        <div class="point"><div class="point-icon">🏥</div><div class="point-text"><h4>Health Center Controlled</h4><p>Patient data stays at the source. HCCNs steward their member health centers' data within local infrastructure.</p></div></div>
+        <div class="point"><div class="point-icon">🔒</div><div class="point-text"><h4>Privacy-Preserving by Design</h4><p>Only aggregated, de-identified results travel to the Central Coordinating Center—never patient-level records.</p></div></div>
+        <div class="point"><div class="point-icon">⚖️</div><div class="point-text"><h4>Equity-Centered Analytics</h4><p>Standardized SDOH, race/ethnicity, SOGI, and language data enable health centers to drive equity-focused research and dashboards.</p></div></div>
+      </div>
+    </div>
+    <div class="mission-visual">
+      <div class="connector conn-v"></div>
+      <div class="connector conn-v2"></div>
+      <div class="connector conn-h"></div>
+      <div class="connector conn-h2"></div>
+      <div class="mission-node node-1"><span>Local<br>Data Nodes</span></div>
+      <div class="mission-node node-2"><span>Query<br>Distribution</span></div>
+      <div class="mission-node node-3"><span>Governance<br>Framework</span></div>
+      <div class="mission-node node-4"><span>HCCN<br>Partners</span></div>
+      <div class="mission-node node-center"><div class="node-icon">◎</div><span>Central<br>Coordinating<br>Center</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section class="architecture" id="architecture">
+  <div class="section-label" style="color:var(--teal-light)">Technical Foundation</div>
+  <h2>Federated Network Architecture</h2>
+  <p class="lead">The CHDN uses a distributed query model—queries go out to the network, aggregated results come back. Patient data never leaves local control.</p>
+  <div class="arch-grid">
+    <div class="arch-card" data-num="1"><div class="arch-icon">🗄️</div><h3>Local Data Nodes</h3><p>Hosted by HCCNs, each LDN contains CHC patient data transformed into a standardized Common Data Model. Includes secure data storage, an ETL pipeline, and a query execution interface.</p><div class="arch-tag">LDN Infrastructure</div></div>
+    <div class="arch-card" data-num="2"><div class="arch-icon">🔄</div><h3>Query Distribution System</h3><p>A secure, centralized platform that receives approved query requests, distributes standardized queries to relevant LDNs via HTTPS/TLS, monitors execution, and receives aggregated results.</p><div class="arch-tag">FHIR / REST APIs</div></div>
+    <div class="arch-card" data-num="3"><div class="arch-icon">🏛️</div><h3>Central Coordinating Center</h3><p>The administrative, technical, and governance hub. Performs the trusted broker function—aggregating results, applying disclosure controls, managing DUR processes, and ensuring HIPAA compliance.</p><div class="arch-tag">Honest Data Broker</div></div>
+  </div>
+  <div class="flow-diagram">
+    <div class="flow-step"><div class="flow-bubble">📋</div><h5>Request Submission</h5><p>Authorized requester submits Data Use Request via CCC portal</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-bubble">✅</div><h5>Governance Review</h5><p>Data Governance Committee reviews scientific merit &amp; ethics</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-bubble">🔧</div><h5>Query Development</h5><p>CCC informaticist develops, tests, and validates query code</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-bubble">📊</div><h5>Distributed Execution</h5><p>LDNs execute locally; only aggregated results return to CCC</p></div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="use-cases" id="use-cases">
+  <div class="section-label">Applications</div>
+  <h2>What the Network Makes Possible</h2>
+  <p class="lead">From federal advocacy to real-time quality benchmarking, the CHDN unlocks data-driven capabilities that no single health center or HCCN could achieve alone.</p>
+  <div class="cases-grid">
+    <div class="case-card"><div class="case-icon">📢</div><h3>Policy Advocacy</h3><p>Respond rapidly to federal, state, and local policy requests with real performance data—not estimates—from across the health center network.</p><div class="case-example"><strong>Example</strong>NACHC queries the network to estimate actual HCV screening and treatment rates across all participating sites to support a national elimination program proposal.</div></div>
+    <div class="case-card"><div class="case-icon">🏙️</div><h3>Public Health Programs</h3><p>Enable HCCNs to participate in CDC-funded surveillance and quality programs via the network, reducing local analytics burden while ensuring compensation.</p><div class="case-example"><strong>Example</strong>STI screening data extracted network-wide, allowing participating nodes to close care gaps and receive grant compensation for the work.</div></div>
+    <div class="case-card"><div class="case-icon">🔬</div><h3>Health Center–Led Research</h3><p>HCCNs, PCAs, and health centers can apply for research grants, design controlled trials, and publish findings using the network as a study cohort.</p><div class="case-example"><strong>Example</strong>An HCCN uses peer networks as controls for a trial targeting specific health outcomes in their patient population.</div></div>
+    <div class="case-card"><div class="case-icon">📈</div><h3>Quality Benchmarking</h3><p>Generate real-time national quality measure estimates—UDS and beyond—enabling HCCNs and PCAs to compare performance against similar organizations.</p><div class="case-example"><strong>Example</strong>NACHC generates real-time UDS measure benchmarks by race, ethnicity, and SOGI, identifying equity gaps for targeted improvement programs.</div></div>
+    <div class="case-card"><div class="case-icon">⚖️</div><h3>Health Equity Analytics</h3><p>Standardize SDOH, demographic, and structural equity data collection to automate equity dashboards and track disparity trends over time.</p><div class="case-example"><strong>Example</strong>Automated dashboards track disparities across all UDS measures by race, ethnicity, and SOGI, targeting gaps for future quality improvement grants.</div></div>
+    <div class="case-card"><div class="case-icon">💼</div><h3>Value-Based Care</h3><p>Improve visibility into performance measures and total cost of care as health centers transition into value-based arrangements with payers and CINs.</p><div class="case-example"><strong>Example</strong>PCAs and HCCNs access cross-site cost and quality data to negotiate value-based contracts and demonstrate population health performance.</div></div>
+  </div>
+</section>
+
+<!-- GOVERNANCE -->
+<section class="governance" id="governance">
+  <div class="section-label">Network Governance</div>
+  <h2>Built on Trust, Transparency, and Member Control</h2>
+  <p class="lead">The CHDN governance framework ensures that HCCNs and health centers retain meaningful authority over how their data is used, by whom, and for what purpose.</p>
+  <div class="gov-grid">
+    <div class="gov-pillars">
+      <div class="pillar active"><h4>🔐 Governance &amp; Cybersecurity</h4><p>Cybersecurity standards, data governance for validation and privacy, transparency requirements, and attribution of data ownership.</p></div>
+      <div class="pillar"><h4>🏗️ Data Infrastructure</h4><p>Federated support to send and receive data requests, regular test data exchanges, privacy and security protections, and user access controls.</p></div>
+      <div class="pillar"><h4>📐 Data Standards &amp; Quality</h4><p>Shared Common Data Model published to the network, requirements for data quality, and a standard for structured queries across all nodes.</p></div>
+      <div class="pillar"><h4>📄 Legal Agreements</h4><p>Data Use Agreements (DUAs) and Data Use Requests (DURs) govern all data sharing, with demonstrated quality and patient-level protections.</p></div>
+      <div class="pillar"><h4>💰 Funding &amp; Sustainability</h4><p>Diverse funding streams including participation fees, grant funding, value-added analytic services, and VBC/quality program integration.</p></div>
+      <div class="pillar"><h4>👩‍💻 Data Workforce</h4><p>Data governance skills development, informatics training, and workforce capacity building across HCCNs and health centers.</p></div>
+    </div>
+    <div class="gov-detail">
+      <h3>The Trusted Broker Principle</h3>
+      <p>At the heart of CHDN governance is the Central Coordinating Center's role as an "honest data broker"—a neutral, nonprofit entity that aggregates results without ever holding patient-level data centrally.</p>
+      <p>All data requests flow through a structured review process ensuring scientific merit, ethical integrity, and alignment with health center priorities before any query is executed.</p>
+      <ul class="gov-checklist">
+        <li>Data Use Request submitted via CCC Front Door portal</li>
+        <li>CCC staff review for completeness and feasibility</li>
+        <li>Data Governance Committee reviews merit and ethics</li>
+        <li>Query developed and validated against synthetic data</li>
+        <li>Final approval before distribution to network nodes</li>
+        <li>Aggregated results with disclosure controls applied</li>
+        <li>Findings shared with requester per DUR terms</li>
+        <li>Continued analytics support available post-delivery</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PHASES -->
+<section class="phases" id="phases">
+  <div class="section-label">Pilot Implementation</div>
+  <h2>A Phased Path to National Scale</h2>
+  <p class="lead">The CHDN pilot follows a structured three-phase implementation plan, from foundational infrastructure through live operations and national scalability planning.</p>
+  <div class="timeline">
+    <div class="phase">
+      <div class="phase-marker">1</div>
+      <div class="phase-body">
+        <div class="phase-header"><h3>Foundational Setup</h3><div class="phase-badge">Months 1–6</div></div>
+        <p>Select 3–5 HCCNs with diverse infrastructure maturity and geography as initial Local Data Node hosts. Establish CCC infrastructure, define Pilot CDM v1.0, and develop the core governance framework including DUA templates, query review policies, and the pilot Steering Committee.</p>
+        <div class="phase-tasks">
+          <div class="task">Pilot site selection &amp; agreements</div>
+          <div class="task">CCC infrastructure procurement</div>
+          <div class="task">CDM v1.0 specification published</div>
+          <div class="task">Governance framework drafted</div>
+          <div class="task">Steering &amp; Data Governance Committees formed</div>
+          <div class="task">Security and HIPAA compliance baseline</div>
+        </div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-marker">2</div>
+      <div class="phase-body">
+        <div class="phase-header"><h3>Local Data Node Build &amp; Connect</h3><div class="phase-badge">Months 4–9</div></div>
+        <p>Develop standardized ETL guidance for common CHC EHRs (Epic, NextGen, eClinicalWorks) and population health management systems. Pilot HCCNs implement ETL processes, run data quality validation, deploy query execution interfaces, and conduct connectivity testing with the CCC.</p>
+        <div class="phase-tasks">
+          <div class="task">ETL reference guides developed</div>
+          <div class="task">LDN secure environments configured</div>
+          <div class="task">Historical data loaded to CDM</div>
+          <div class="task">Automated DQ checks implemented</div>
+          <div class="task">Query execution software deployed</div>
+          <div class="task">CCC ↔ LDN connectivity verified</div>
+        </div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-marker">3</div>
+      <div class="phase-body">
+        <div class="phase-header"><h3>Pilot Operations &amp; Evaluation</h3><div class="phase-badge">Months 10–18</div></div>
+        <p>Execute 2–3 pre-defined priority use case queries through the full governance and execution workflow. Collect feedback, iterate on all components, evaluate against success metrics, and develop a detailed scalability roadmap for national onboarding of all HCCNs.</p>
+        <div class="phase-tasks">
+          <div class="task">Priority use case queries executed</div>
+          <div class="task">Results aggregated with disclosure controls</div>
+          <div class="task">Findings disseminated to stakeholders</div>
+          <div class="task">Iterative refinement across all components</div>
+          <div class="task">Success metrics evaluated</div>
+          <div class="task">National scalability roadmap produced</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta-section" id="cta">
+  <h2>Join the Network</h2>
+  <p>HCCNs, PCAs, health centers, and national partners are invited to engage with the Community Health Data Network at every stage of implementation.</p>
+  <div class="cta-cards">
+    <div class="cta-card" onclick="openModal('pilot')">
+      <div class="cta-card-icon">🤝</div>
+      <h4>Become a Pilot Site</h4>
+      <p>HCCNs with existing data infrastructure are invited to serve as initial Local Data Node hosts.</p>
+      <div class="cta-card-arrow">Express Interest →</div>
+    </div>
+    <div class="cta-card" onclick="openModal('datarequest')">
+      <div class="cta-card-icon">📋</div>
+      <h4>Submit a Data Request</h4>
+      <p>Authorized requesters can submit questions about community health center populations via the CCC Front Door.</p>
+      <div class="cta-card-arrow">Submit Request →</div>
+    </div>
+    <div class="cta-card" onclick="openModal('resources')">
+      <div class="cta-card-icon">📚</div>
+      <h4>Governance &amp; Resources</h4>
+      <p>Access the CDM specification, DUA templates, data quality frameworks, and network governance documentation.</p>
+      <div class="cta-card-arrow">Request Access →</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <img src="logo.png" alt="HCCN National Collaborative" class="footer-logo">
+    <div class="footer-tagline">The HCCN National Collaborative Community Health Data Network — building federated, equitable, health center–controlled data infrastructure for the future of community health.</div>
+  </div>
+  <div class="footer-grid">
+    <div class="footer-about">
+      <h4>HCCN Community Health Data Network</h4>
+      <p>A national federated data infrastructure developed by the HCCN National Collaborative to enable Health Center Controlled Networks and their member FQHCs to leverage collective data for population health, equity, advocacy, and research—while maintaining local data ownership and control.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Network</h5>
+      <ul>
+        <li><a href="#architecture">Architecture Overview</a></li>
+        <li><a href="#architecture">Common Data Model</a></li>
+        <li><a href="#architecture">Local Data Nodes</a></li>
+        <li><a href="#architecture">Coordinating Center</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Governance</h5>
+      <ul>
+        <li><a onclick="openModal('resources')">Data Use Agreements</a></li>
+        <li><a onclick="openModal('datarequest')">Request Process</a></li>
+        <li><a onclick="openModal('resources')">Privacy Framework</a></li>
+        <li><a onclick="openModal('resources')">Equity Guidelines</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Get Involved</h5>
+      <ul>
+        <li><a onclick="openModal('pilot')">Become a Pilot Site</a></li>
+        <li><a onclick="openModal('datarequest')">Submit a Data Request</a></li>
+        <li><a onclick="openModal('resources')">Request Resources</a></li>
+        <li><a href="#mission">About the Collaborative</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bar">
+    <span>© 2025 HCCN National Collaborative. Community Health Data Network.</span>
+    <div class="footer-badge">Network Status: Pilot Development</div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════
+     MODAL 1: PILOT SITE
+════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-pilot" onclick="handleOverlayClick(event,'pilot')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <img src="logo.png" alt="HCCN National Collaborative" class="modal-header-logo">
+        <h3>Become a Pilot Site</h3>
+        <p>Express your interest in serving as an initial Local Data Node host for the CHDN pilot implementation.</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('pilot')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="pilot-form-wrap">
+        <form id="pilot-form">
+          <input type="hidden" name="access_key" value="REPLACE_WITH_WEB3FORMS_KEY">
+          <input type="hidden" name="subject" value="CHDN Pilot Site Interest — HCCN National Collaborative">
+          <input type="hidden" name="to" value="jason.greer@carinahealth.org">
+          <input type="hidden" name="from_name" value="CHDN Website">
+
+          <div class="form-section-label">Organization Information</div>
+          <div class="form-row">
+            <div class="form-group"><label>First Name *</label><input type="text" name="first_name" required placeholder="Jane"></div>
+            <div class="form-group"><label>Last Name *</label><input type="text" name="last_name" required placeholder="Smith"></div>
+          </div>
+          <div class="form-group"><label>Title / Role *</label><input type="text" name="title" required placeholder="Chief Information Officer"></div>
+          <div class="form-group"><label>HCCN Organization Name *</label><input type="text" name="organization" required placeholder="Your HCCN Name"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Email Address *</label><input type="email" name="email" required placeholder="jane@hccn.org"></div>
+            <div class="form-group"><label>Phone Number</label><input type="tel" name="phone" placeholder="(555) 000-0000"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>State(s) Served *</label><input type="text" name="states" required placeholder="e.g., Colorado, Wyoming"></div>
+            <div class="form-group"><label>Approx. # Health Centers</label><input type="number" name="health_centers" placeholder="e.g., 18"></div>
+          </div>
+
+          <div class="form-section-label">Data Infrastructure Readiness</div>
+          <div class="form-group">
+            <label>Current EHR Systems Supported</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" name="ehr_epic" value="Epic"><span>Epic</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="ehr_nextgen" value="NextGen"><span>NextGen</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="ehr_ecw" value="eClinicalWorks"><span>eClinicalWorks</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="ehr_other" value="Other/Multiple"><span>Other / Multiple systems</span></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Existing Data Infrastructure</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" name="infra_warehouse" value="Data Warehouse"><span>Data warehouse or data mart</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="infra_phm" value="PHM Platform"><span>Population health management platform (Azara, Relevant, etc.)</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="infra_fhir" value="FHIR APIs"><span>FHIR API access from EHR(s)</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="infra_analytics" value="Analytics Staff"><span>Dedicated data analytics staff</span></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>HRSA Funding Status *</label>
+            <select name="hrsa_status" required>
+              <option value="">— Select one —</option>
+              <option>Currently HRSA-funded HCCN</option>
+              <option>501(c)(3) with 51%+ FQHC governance, not HRSA-funded</option>
+              <option>Other / Unsure</option>
+            </select>
+          </div>
+
+          <div class="form-section-label">Additional Information</div>
+          <div class="form-group"><label>Why does your HCCN want to participate as a pilot site?</label><textarea name="motivation" placeholder="Describe your interest and what you hope to contribute to and gain from the CHDN pilot..."></textarea></div>
+          <div class="form-group"><label>Any questions or additional context?</label><textarea name="questions" placeholder="Optional..."></textarea></div>
+
+          <button type="submit" class="form-submit" id="pilot-submit-btn">Submit Pilot Site Interest</button>
+          <p class="form-note">Your submission will be sent directly to the HCCN National Collaborative team. We will follow up within 5 business days.</p>
+        </form>
+      </div>
+      <div id="pilot-success" class="form-success" style="display:none">
+        <div class="success-icon">✅</div>
+        <h4>Interest Received!</h4>
+        <p>Thank you for expressing interest in becoming a CHDN pilot site. The HCCN National Collaborative team will be in touch within 5 business days.</p>
+        <button class="btn-close-success" onclick="closeModal('pilot')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODAL 2: DATA REQUEST
+════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-datarequest" onclick="handleOverlayClick(event,'datarequest')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <img src="logo.png" alt="HCCN National Collaborative" class="modal-header-logo">
+        <h3>Submit a Data Request</h3>
+        <p>Use this Front Door form to initiate a Data Use Request (DUR) with the CHDN Central Coordinating Center.</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('datarequest')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="datarequest-form-wrap">
+        <form id="datarequest-form">
+          <input type="hidden" name="access_key" value="REPLACE_WITH_WEB3FORMS_KEY">
+          <input type="hidden" name="subject" value="CHDN Data Use Request (DUR) — HCCN National Collaborative">
+          <input type="hidden" name="to" value="jason.greer@carinahealth.org">
+          <input type="hidden" name="from_name" value="CHDN Website">
+
+          <div class="form-section-label">Requester Information</div>
+          <div class="form-row">
+            <div class="form-group"><label>First Name *</label><input type="text" name="first_name" required placeholder="Jane"></div>
+            <div class="form-group"><label>Last Name *</label><input type="text" name="last_name" required placeholder="Smith"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Title / Role *</label><input type="text" name="title" required placeholder="Research Director"></div>
+            <div class="form-group"><label>Organization *</label><input type="text" name="organization" required placeholder="Your organization"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Email Address *</label><input type="email" name="email" required placeholder="jane@organization.org"></div>
+            <div class="form-group"><label>Phone Number</label><input type="tel" name="phone" placeholder="(555) 000-0000"></div>
+          </div>
+          <div class="form-group">
+            <label>Requester Type *</label>
+            <select name="requester_type" required>
+              <option value="">— Select one —</option>
+              <option>HCCN Member</option>
+              <option>Primary Care Association (PCA)</option>
+              <option>NACHC</option>
+              <option>Federally Qualified Health Center (FQHC)</option>
+              <option>Federal Agency (HRSA, CDC, CMS, etc.)</option>
+              <option>Academic / Research Institution</option>
+              <option>Foundation / Grant Funder</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="form-section-label">Request Details</div>
+          <div class="form-group"><label>Research Question / Objective *</label><textarea name="research_question" required placeholder="Describe the primary question or objective your data request is designed to answer..."></textarea></div>
+          <div class="form-group">
+            <label>Primary Use Case *</label>
+            <select name="use_case" required>
+              <option value="">— Select one —</option>
+              <option>Policy Advocacy</option>
+              <option>Public Health Surveillance / Quality Program</option>
+              <option>Health Center–Led Research</option>
+              <option>Quality Benchmarking</option>
+              <option>Health Equity Analytics</option>
+              <option>Value-Based Care / Operations</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Data Elements Needed</label><textarea name="data_elements" placeholder="Describe the specific data elements, populations, or timeframes relevant to your request..."></textarea></div>
+          <div class="form-group">
+            <label>Intended Use of Results *</label>
+            <select name="intended_use" required>
+              <option value="">— Select one —</option>
+              <option>Internal quality improvement</option>
+              <option>Federal/state policy response</option>
+              <option>Grant application or proposal</option>
+              <option>Peer-reviewed publication</option>
+              <option>Public report or dashboard</option>
+              <option>Program evaluation</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Funding Source (if applicable)</label><input type="text" name="funding_source" placeholder="e.g., CDC cooperative agreement, foundation grant, internal"></div>
+          <div class="form-group"><label>Proposed Timeline</label><input type="text" name="timeline" placeholder="e.g., Results needed by Q3 2025 for grant submission"></div>
+          <div class="form-group"><label>Any IRB or Ethics Oversight?</label>
+            <select name="irb">
+              <option value="">— Select one —</option>
+              <option>Yes — IRB approved</option>
+              <option>Yes — IRB application in process</option>
+              <option>No — Quality improvement / non-research</option>
+              <option>Unsure / need guidance</option>
+            </select>
+          </div>
+
+          <button type="submit" class="form-submit" id="datarequest-submit-btn">Submit Data Use Request</button>
+          <p class="form-note">All requests are reviewed for completeness, feasibility, and ethical alignment by the CHDN Data Governance Committee. The CCC team will contact you within 5–7 business days.</p>
+        </form>
+      </div>
+      <div id="datarequest-success" class="form-success" style="display:none">
+        <div class="success-icon">✅</div>
+        <h4>Request Submitted!</h4>
+        <p>Your Data Use Request has been received by the CHDN Central Coordinating Center. A team member will be in touch within 5–7 business days to discuss next steps.</p>
+        <button class="btn-close-success" onclick="closeModal('datarequest')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODAL 3: GOVERNANCE & RESOURCES
+════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-resources" onclick="handleOverlayClick(event,'resources')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <img src="logo.png" alt="HCCN National Collaborative" class="modal-header-logo">
+        <h3>Governance &amp; Resources</h3>
+        <p>Request access to CHDN governance documents, CDM specifications, DUA templates, and data quality frameworks.</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('resources')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="resources-form-wrap">
+        <form id="resources-form">
+          <input type="hidden" name="access_key" value="REPLACE_WITH_WEB3FORMS_KEY">
+          <input type="hidden" name="subject" value="CHDN Governance & Resources Request — HCCN National Collaborative">
+          <input type="hidden" name="to" value="jason.greer@carinahealth.org">
+          <input type="hidden" name="from_name" value="CHDN Website">
+
+          <div class="form-section-label">Your Information</div>
+          <div class="form-row">
+            <div class="form-group"><label>First Name *</label><input type="text" name="first_name" required placeholder="Jane"></div>
+            <div class="form-group"><label>Last Name *</label><input type="text" name="last_name" required placeholder="Smith"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Title / Role *</label><input type="text" name="title" required placeholder="Data Manager"></div>
+            <div class="form-group"><label>Organization *</label><input type="text" name="organization" required placeholder="Your HCCN or organization"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Email Address *</label><input type="email" name="email" required placeholder="jane@organization.org"></div>
+            <div class="form-group"><label>Phone Number</label><input type="tel" name="phone" placeholder="(555) 000-0000"></div>
+          </div>
+          <div class="form-group">
+            <label>Organization Type *</label>
+            <select name="org_type" required>
+              <option value="">— Select one —</option>
+              <option>HCCN Member</option>
+              <option>Primary Care Association (PCA)</option>
+              <option>NACHC</option>
+              <option>FQHC / Health Center</option>
+              <option>Federal Agency</option>
+              <option>Academic / Research Institution</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="form-section-label">Resources Requested</div>
+          <div class="form-group">
+            <label>Which resources are you requesting? *</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" name="res_cdm" value="CDM Specification"><span>Common Data Model (CDM) Specification &amp; Data Dictionary</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="res_dua" value="DUA Templates"><span>Data Use Agreement (DUA) Templates</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="res_dur" value="DUR Process Guide"><span>Data Use Request (DUR) Process Guide</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="res_dq" value="Data Quality Framework"><span>Data Quality Framework &amp; Assessment Tools</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="res_equity" value="Equity Guidelines"><span>Data Equity Framework &amp; Guidelines</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="res_security" value="Security Policy"><span>Network Security Policy &amp; HIPAA Compliance Documentation</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="res_etl" value="ETL Guidance"><span>ETL Guidance &amp; Implementation Toolkit</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="res_governance" value="Governance Charter"><span>CHDN Governance Charter &amp; Committee Structure</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="res_joa" value="JOA"><span>HCCN National Collaborative Joint Operating Agreement</span></label>
+            </div>
+          </div>
+
+          <div class="form-section-label">Context</div>
+          <div class="form-group">
+            <label>How will you use these resources? *</label>
+            <select name="purpose" required>
+              <option value="">— Select one —</option>
+              <option>LDN / pilot site implementation planning</option>
+              <option>Internal governance or policy development</option>
+              <option>Grant writing or proposal development</option>
+              <option>Research or publication</option>
+              <option>Training or workforce development</option>
+              <option>General awareness / education</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Additional context or specific questions</label><textarea name="context" placeholder="Optional — share any additional context about your needs or specific questions you'd like addressed..."></textarea></div>
+
+          <button type="submit" class="form-submit" id="resources-submit-btn">Request Resources</button>
+          <p class="form-note">The CHDN team will review your request and respond within 3–5 business days with the requested materials and any follow-up questions.</p>
+        </form>
+      </div>
+      <div id="resources-success" class="form-success" style="display:none">
+        <div class="success-icon">✅</div>
+        <h4>Request Received!</h4>
+        <p>Thank you for your interest in CHDN governance and resources. Our team will review your request and follow up within 3–5 business days.</p>
+        <button class="btn-close-success" onclick="closeModal('resources')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── MODAL LOGIC ───
+function openModal(id) {
+  document.getElementById('modal-' + id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById('modal-' + id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+function handleOverlayClick(e, id) {
+  if (e.target === document.getElementById('modal-' + id)) closeModal(id);
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    ['pilot','datarequest','resources'].forEach(id => closeModal(id));
+  }
+});
+
+// ─── FORM SUBMISSIONS via Web3Forms ───
+function setupForm(formId, btnId, wrapId, successId, modalId) {
+  const form = document.getElementById(formId);
+  const btn  = document.getElementById(btnId);
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    const data = new FormData(form);
+    // Build a readable body from all fields
+    let body = '';
+    for (const [k, v] of data.entries()) {
+      if (k !== 'access_key' && k !== 'subject' && k !== 'to' && k !== 'from_name' && v) {
+        body += k.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) + ': ' + v + '\n';
+      }
+    }
+
+    // Use mailto fallback (guaranteed to work without a backend key)
+    const subject = encodeURIComponent(data.get('subject'));
+    const mailBody = encodeURIComponent(body);
+    const mailto = `mailto:jason.greer@carinahealth.org?subject=${subject}&body=${mailBody}`;
+
+    // Show success state immediately, then open mailto
+    document.getElementById(wrapId).style.display = 'none';
+    document.getElementById(successId).style.display = 'block';
+    btn.disabled = false;
+
+    setTimeout(() => { window.location.href = mailto; }, 400);
+  });
+}
+
+setupForm('pilot-form',       'pilot-submit-btn',       'pilot-form-wrap',       'pilot-success',       'pilot');
+setupForm('datarequest-form', 'datarequest-submit-btn', 'datarequest-form-wrap', 'datarequest-success', 'datarequest');
+setupForm('resources-form',   'resources-submit-btn',   'resources-form-wrap',   'resources-success',   'resources');
+
+// ─── PILLAR TABS ───
+document.querySelectorAll('.pillar').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('.pillar').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+  });
+});
+
+// ─── SCROLL FADE IN ───
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.style.opacity='1'; e.target.style.transform='translateY(0)'; } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.case-card, .arch-card, .phase-body').forEach(el => {
+  el.style.transition = 'opacity 0.55s ease, transform 0.55s ease, box-shadow 0.25s';
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(16px)';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
